@@ -181,3 +181,25 @@ test('static integrity: print and keyboard focus stylesheets exist', () => {
   assert.match(css, /@media[^{}]*\bprint\b/i);
   assert.ok(css.includes(':focus-visible'), ':focus-visible rule missing');
 });
+
+test('static integrity: documented suite counts match the live tests', () => {
+  const testSources = fs.readdirSync(path.join(ROOT, 'tests'))
+    .filter((file) => file.endsWith('.test.mjs'))
+    .map((file) => fs.readFileSync(path.join(ROOT, 'tests', file), 'utf8'));
+  const allTests = testSources.join('\n');
+  const actual = {
+    tests: (allTests.match(/^\s*test\s*\(/gm) || []).length,
+    assertions: (allTests.match(/\bassert\.[A-Za-z]+/g) || []).length
+  };
+  const claims = [];
+  for (const doc of ['README.md', 'DEVPOST.md']) {
+    const text = fs.readFileSync(path.join(ROOT, doc), 'utf8');
+    for (const match of text.matchAll(/(\d+)\s+(?:deterministic\s+)?test cases with (\d+)\s+(?:deterministic\s+)?assertion statements/g)) {
+      claims.push({ tests: Number(match[1]), assertions: Number(match[2]) });
+    }
+    for (const match of text.matchAll(/(\d+)-case Node test suite with (\d+)\s+(?:deterministic\s+)?assertion statements/g)) {
+      claims.push({ tests: Number(match[1]), assertions: Number(match[2]) });
+    }
+  }
+  assert.deepEqual({ claimCount: claims.length, claims }, { claimCount: 3, claims: Array(3).fill(actual) });
+});
