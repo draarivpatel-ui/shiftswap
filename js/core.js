@@ -467,7 +467,7 @@ export function publishShift(board, draft, policy = defaultPolicy()) {
   const candidate = cloneBoard(board);
   candidate.shifts.push(shift);
   const shape = validateBoard(candidate);
-  errors.push(...shape.errors.filter((error) => error.includes(id) || error.includes('assigns unknown')));
+  for (const error of shape.errors) if (!errors.includes(error)) errors.push(error);
   if (!errors.length) {
     const policyFailures = evaluateBoardPolicy(candidate, policy).filter((failure) => shift.assignments.includes(failure.workerId));
     for (const failure of policyFailures) {

@@ -224,6 +224,21 @@ test('publishShift rejects malformed fields and unknown assignees', () => {
   assert.ok(result.errors.some((error) => error.includes('unknown staff')));
 });
 
+test('publishShift rejects an invalid shift id instead of republishing a malformed board', () => {
+  const result = publishShift(createSampleBoard(), {
+    id: 'BAD_SHIFT',
+    date: '2026-12-12',
+    start: '18:00',
+    end: '22:00',
+    role: 'counter',
+    headcount: 1,
+    assignments: []
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.board, undefined);
+  assert.ok(result.errors.some((error) => error.includes('invalid id')));
+});
+
 test('publishShift rejects non-array and duplicate assignments instead of silently repairing them', () => {
   const nonArray = publishShift(createSampleBoard(), {
     id: 'bad-assignment-shape',
