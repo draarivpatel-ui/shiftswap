@@ -2,8 +2,8 @@
 
 Paste each section into the matching Devpost field. The copy only claims what this repository demonstrates.
 
-- Demo video file `video/demo.mp4` in this repository
-- Live demo https://aariv.me/shiftswap/
+- [Demo video](video/demo.mp4) in this repository
+- Live demo https://aariv.xyz/shiftswap/
 - Source https://github.com/draarivpatel-ui/shiftswap
 
 ## Inspiration

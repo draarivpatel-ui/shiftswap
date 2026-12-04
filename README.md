@@ -1,5 +1,7 @@
 # ShiftSwap
 
+**Live demo** [https://aariv.xyz/shiftswap/](https://aariv.xyz/shiftswap/)
+
 ShiftSwap is an offline, printable, phone-free shift-swap board for small retail and food teams that do not use scheduling software.
 
 Built Nov 2026 for LaunchPad Hacks.
@@ -43,7 +45,15 @@ Current suite result is 42 test cases with 154 deterministic assertion statement
 
 ## Screenshots and video
 
-The screenshots in `assets/screenshots/` are real 1440 by 900 headless-Chrome captures produced by `scripts/capture-screenshots.mjs`. The narrated demo is committed at `video/demo.mp4` and was recorded from the real local app.
+The screenshots below are real 1440 by 900 headless-Chrome captures produced by `scripts/capture-screenshots.mjs`.
+
+[![Weekly board](assets/screenshots/01-week-board.png)](assets/screenshots/01-week-board.png)
+
+[![Failed rule explanation](assets/screenshots/02-rule-failure.png)](assets/screenshots/02-rule-failure.png)
+
+[![Republished board](assets/screenshots/03-republished-board.png)](assets/screenshots/03-republished-board.png)
+
+[Watch the narrated demo video](video/demo.mp4). It was recorded from the real local app.
 
 ## Honest limits
 
@@ -69,7 +79,7 @@ The screenshots in `assets/screenshots/` are real 1440 by 900 headless-Chrome ca
 | `scripts/verify-demo-steps.mjs` | Real-browser replay check for the demo steps |
 | `assets/fonts/` | Self-hosted IBM Plex fonts under the SIL Open Font License |
 | `video/` | Narration script, recording steps and finished demo video |
-| `DEVPOST.md` | Paste-ready submission copy |
+| `DEVPOST.md`, `DEVPOST_SUBMISSION.md` | Paste-ready submission copy |
 
 ## AI disclosure
 
