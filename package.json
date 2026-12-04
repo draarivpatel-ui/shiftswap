@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test --test-concurrency=1",
-    "shots": "node scripts/capture-screenshots.mjs"
+    "shots": "node scripts/capture-screenshots.mjs",
+    "verify:judge": "node scripts/verify-judge-demo.mjs"
   }
 }

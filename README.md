@@ -2,6 +2,14 @@
 
 **Live demo** [https://aariv.xyz/shiftswap/](https://aariv.xyz/shiftswap/)
 
+Open the demo and press **Run 30s Judge Demo**. One click judges two real trades against the four rules, ten seconds per phase, and shows the verdict, the deciding rule and the measured value above the fold. The demo runs on a copy of the sample week, so your own board is never changed.
+
+[![The judge demo rejecting a trade that breaks the rest gap rule](docs/judge-demo.png)](docs/judge-demo.png)
+
+| Judge demo finished | A rejected trade in the swap desk |
+| --- | --- |
+| [![Judge demo proof summary](docs/judge-proof.png)](docs/judge-proof.png) | [![Failed rule explanation](assets/screenshots/02-rule-failure.png)](assets/screenshots/02-rule-failure.png) |
+
 ShiftSwap is an offline, printable, phone-free shift-swap board for small retail and food teams that do not use scheduling software.
 
 Built Nov 2026 for LaunchPad Hacks.
@@ -33,6 +41,16 @@ node scripts/serve.mjs
 
 Then open the printed local URL. Any static file server can serve the same directory. The app also registers a small service worker when served over HTTP, so the shell can load again without a network after the first visit. Board data stays in local storage on the same browser.
 
+## Judge demo in 30 seconds
+
+The first screen states the problem in one sentence and offers **Run 30s Judge Demo**. Pressing it plays three phases of ten seconds each on the same validation engine the swap desk uses.
+
+1. A trade that breaks the rest gap is rejected. The panel names R1, the worker and the measured gap against the threshold.
+2. A trade that passes all four rules is accepted for both workers, with each worker's scheduled hours against the weekly ceiling.
+3. The accepted week is republished as a new revision, and the panel lists who takes which shift.
+
+The two shifts in the trade are tagged on the week board while each phase plays. The script lives in `js/judge.js`, is computed on a copy of the sample week and is covered by the Node tests, so a change to the rules changes the demo rather than breaking it. Driving the board yourself stops the demo, and a second click on the button stops it early.
+
 ## Test it
 
 Requires Node 22 or newer.
@@ -41,11 +59,11 @@ Requires Node 22 or newer.
 npm test
 ```
 
-Current suite result is 42 test cases with 154 deterministic assertion statements. Coverage includes pass, fail and boundary cases for each constraint, trade validation, malformed input, schedule diff application, republishing, print payload generation and new-shift publication.
+Current suite result is 54 test cases with 210 deterministic assertion statements. Coverage includes pass, fail and boundary cases for each constraint, trade validation, malformed input, schedule diff application, republishing, print payload generation, new-shift publication and the script behind the 30-second judge demo.
 
 ## Screenshots and video
 
-The screenshots below are real 1440 by 900 headless-Chrome captures produced by `scripts/capture-screenshots.mjs`.
+The screenshots below are real 1440 by 900 headless-Chrome captures produced by `npm run shots`. The same command writes the judge demo screenshots in `docs/` and the 1200 by 630 social card `docs/og-preview.png`, which is assembled from a real capture of the demo and reads its figures from the judge script.
 
 [![Weekly board](assets/screenshots/01-week-board.png)](assets/screenshots/01-week-board.png)
 
@@ -73,9 +91,13 @@ The screenshots below are real 1440 by 900 headless-Chrome captures produced by 
 | `styles.css` | Screen and print design |
 | `js/core.js` | Board model, validation rules, diffs, republishing and print payload |
 | `js/app.js` | Browser interface and local persistence |
+| `js/judge.js` | The three-phase script behind the 30-second judge demo |
 | `tests/` | Node test suite |
 | `scripts/serve.mjs` | Dependency-free local static server |
-| `scripts/capture-screenshots.mjs` | Headless-Chrome screenshot capture |
+| `scripts/capture-screenshots.mjs` | Headless-Chrome screenshot and social card capture |
+| `scripts/browser.mjs` | Shared headless Chrome harness for screenshots and browser checks |
+| `scripts/verify-judge-demo.mjs` | Real-browser check of the judge demo (`npm run verify:judge`) |
+| `docs/` | Judge demo screenshots and the 1200 by 630 social card |
 | `scripts/verify-demo-steps.mjs` | Real-browser replay check for the demo steps |
 | `assets/fonts/` | Self-hosted IBM Plex fonts under the SIL Open Font License |
 | `video/` | Narration script, recording steps and finished demo video |

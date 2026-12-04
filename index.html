@@ -8,10 +8,15 @@
   <meta property="og:description" content="An offline printable shift-swap board that explains the scheduling rule behind every accepted or rejected trade.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://aariv.xyz/shiftswap/">
-  <meta property="og:image" content="https://aariv.xyz/shiftswap/assets/screenshots/01-week-board.png">
+  <meta property="og:image" content="https://aariv.xyz/shiftswap/docs/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ShiftSwap week board with the judge demo rejecting a trade that breaks the rest gap rule">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ShiftSwap">
   <meta name="twitter:description" content="Validate one-for-one shift trades against visible scheduling rules, then print the republished board.">
+  <meta name="twitter:image" content="https://aariv.xyz/shiftswap/docs/og-preview.png">
+  <meta name="twitter:image:alt" content="ShiftSwap week board with the judge demo rejecting a trade that breaks the rest gap rule">
   <title>ShiftSwap</title>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -26,6 +31,26 @@
         <button class="button primary" type="button" id="print-board">Print board</button>
       </div>
     </header>
+
+    <section class="judge" aria-labelledby="judge-claim">
+      <div class="judge-pitch">
+        <p class="judge-problem" id="judge-claim">When two staff swap shifts on a paper rota, nothing checks the rest gap, weekly hours, role approval or double booking that results.</p>
+        <p class="judge-lead">ShiftSwap checks a proposed trade against four named rules and names the exact rule, worker and measured value behind every decision.</p>
+        <button class="button primary judge-run" type="button" id="judge-run" aria-controls="judge-proof">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5z" fill="currentColor"/></svg>
+          <span id="judge-run-label">Run 30s Judge Demo</span>
+        </button>
+      </div>
+      <div class="judge-proof" id="judge-proof">
+        <div class="jp-top">
+          <span class="jp-phase" id="jp-phase">Live proof</span>
+          <span class="jp-clock" id="jp-clock">0:30</span>
+        </div>
+        <div class="jp-track" aria-hidden="true"><span class="jp-fill" id="jp-fill"></span></div>
+        <div class="jp-verdict" id="jp-verdict" aria-live="polite"></div>
+        <ol class="jp-rules" id="jp-rules"></ol>
+      </div>
+    </section>
 
     <main class="workspace">
       <section class="board-panel" aria-labelledby="week-title">

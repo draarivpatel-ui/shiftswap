@@ -196,6 +196,237 @@ h3 {
   border-color: #74857d;
 }
 
+/* Judge demo strip */
+
+.judge {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  margin: 1.05rem 1.25rem 0;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.judge-pitch {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.judge-problem {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 1.42rem;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.judge-lead {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.judge-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.58rem 1.15rem;
+  font-size: 1.02rem;
+}
+
+.judge-run svg {
+  width: 18px;
+  height: 18px;
+}
+
+.judge-proof {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbf8ef;
+}
+
+.jp-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.jp-phase {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.jp-clock {
+  flex: none;
+  min-width: 3em;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1.08rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.jp-track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.jp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  width: calc(var(--v, 0) * 1%);
+  background: var(--green);
+}
+
+.jp-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3rem;
+}
+
+.jp-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.jp-mark.good {
+  background: var(--green);
+}
+
+.jp-mark.bad {
+  background: var(--red);
+}
+
+.jp-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jp-line {
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.jp-detail {
+  color: var(--muted);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+.jp-rules {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-rule {
+  display: grid;
+  gap: 1px;
+  padding: 0.38rem 0.5rem;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: var(--panel-strong);
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.jp-rule.waiting {
+  border-left-color: var(--line-strong);
+}
+
+.jp-rule.pass {
+  border-left-color: var(--green);
+}
+
+.jp-rule.fail {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+}
+
+.jp-code {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.jp-name {
+  color: var(--muted);
+}
+
+.jp-word {
+  font-weight: 700;
+}
+
+.jp-rule.pass .jp-word {
+  color: var(--green);
+}
+
+.jp-rule.fail .jp-word {
+  color: var(--red);
+}
+
+.shift-card.judge-offered {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.shift-card.judge-counter {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.judge-tag {
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--green);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.judge-counter .judge-tag {
+  background: var(--blue);
+}
+
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 392px;
@@ -765,6 +996,21 @@ select:disabled {
 
   .workspace {
     padding: 0.75rem;
+  }
+
+  .judge {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    margin: 0.75rem 0.75rem 0;
+    padding: 0.9rem;
+  }
+
+  .judge-problem {
+    font-size: 1.2rem;
+  }
+
+  .jp-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .day-row {

@@ -13,6 +13,7 @@ import {
   validateBoard,
   validateTrade
 } from './core.js';
+import { buildJudgeScript, JUDGE_TRADES } from './judge.js';
 
 const policy = defaultPolicy();
 const storageKey = 'shiftswap-board-v1';
@@ -48,7 +49,14 @@ const nodes = {
   policyList: $('policy-list'),
   printPayload: $('print-payload'),
   printSheet: $('print-sheet'),
-  toast: $('toast')
+  toast: $('toast'),
+  judgeRun: $('judge-run'),
+  judgeLabel: $('judge-run-label'),
+  jpPhase: $('jp-phase'),
+  jpClock: $('jp-clock'),
+  jpFill: $('jp-fill'),
+  jpVerdict: $('jp-verdict'),
+  jpRules: $('jp-rules')
 };
 
 function loadStoredBoard() {
@@ -72,21 +80,9 @@ let selection = {
 let lastValidation = null;
 let lastAcceptedMessage = '';
 let toastTimer = 0;
+const judge = { running: false, done: false, script: null, phase: -1, startAt: 0, phaseAt: 0, timers: [], ticker: null };
 
-const exampleTrades = {
-  fail: {
-    sourceShiftId: 'mon-open',
-    sourceWorkerId: 'noor',
-    counterWorkerId: 'jamie',
-    counterShiftId: 'wed-open'
-  },
-  pass: {
-    sourceShiftId: 'wed-close',
-    sourceWorkerId: 'maya',
-    counterWorkerId: 'alex',
-    counterShiftId: 'thu-open'
-  }
-};
+const exampleTrades = Object.fromEntries(JUDGE_TRADES.map((entry) => [entry.key, entry.trade]));
 
 function saveBoard() {
   if (ephemeral) return;
@@ -137,6 +133,7 @@ function fingerprint(current = selection) {
 }
 
 function setExample(name) {
+  stopJudge();
   selection = { ...exampleTrades[name] };
   lastAcceptedMessage = '';
   lastValidation = validateTrade(board, selection, policy);
@@ -144,8 +141,109 @@ function setExample(name) {
 }
 
 function clearValidation() {
+  stopJudge();
   lastValidation = null;
   lastAcceptedMessage = '';
+}
+
+// ---------- judge demo ----------
+
+// One click plays the three-phase script from judge.js. The script is computed
+// by the real validation engine on a copy of the sample week, so the board in
+// this browser is only highlighted, never edited.
+function clearJudgeTimers() {
+  for (const timer of judge.timers) window.clearTimeout(timer);
+  window.clearInterval(judge.ticker);
+  judge.timers = [];
+  judge.ticker = null;
+}
+
+function stopJudge() {
+  clearJudgeTimers();
+  judge.running = false;
+  judge.done = false;
+  judge.phase = -1;
+}
+
+function finishJudge() {
+  clearJudgeTimers();
+  judge.running = false;
+  judge.done = true;
+  judge.phase = judge.script.phases.length;
+  renderAll();
+}
+
+function jumpJudge(index) {
+  if (!judge.running) return;
+  judge.phase = Math.max(0, Math.min(judge.script.phases.length - 1, index));
+  judge.phaseAt = Date.now();
+  renderAll();
+}
+
+function startJudge() {
+  if (judge.running) {
+    stopJudge();
+    renderAll();
+    return;
+  }
+  stopJudge();
+  judge.script = buildJudgeScript(policy);
+  judge.running = true;
+  judge.phase = 0;
+  judge.startAt = Date.now();
+  judge.phaseAt = judge.startAt;
+  judge.script.phases.forEach((phase, index) => {
+    judge.timers.push(window.setTimeout(() => { if (judge.running) jumpJudge(index); }, index * judge.script.phaseMs));
+  });
+  judge.timers.push(window.setTimeout(() => { if (judge.running) finishJudge(); }, judge.script.totalMs));
+  judge.ticker = window.setInterval(renderJudgeClock, 200);
+  renderAll();
+}
+
+function clockText(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `0:${String(seconds).padStart(2, '0')}`;
+}
+
+function renderJudgeClock() {
+  const total = judge.script ? judge.script.totalMs : 30000;
+  const phaseMs = judge.script ? judge.script.phaseMs : total;
+  const elapsed = judge.running
+    ? judge.phase * phaseMs + Math.min(phaseMs, Date.now() - judge.phaseAt)
+    : judge.done ? total : 0;
+  nodes.jpClock.textContent = clockText(total - elapsed);
+  nodes.jpFill.style.setProperty('--v', String(Math.min(100, (elapsed / total) * 100)));
+}
+
+function renderJudge() {
+  const script = judge.script || buildJudgeScript(policy);
+  const current = judge.running ? script.phases[judge.phase] || script.phases[0] : null;
+  const view = current || (judge.done ? script.closing : script.resting);
+  const tone = current ? (current.kind === 'reject' ? 'bad' : 'good') : judge.done ? 'good' : 'neutral';
+  nodes.judgeLabel.textContent = judge.running ? 'Stop demo' : judge.done ? 'Replay 30s Judge Demo' : 'Run 30s Judge Demo';
+  nodes.jpPhase.textContent = current
+    ? `${judge.phase + 1} of ${script.phases.length}: ${current.label}`
+    : judge.done ? 'Proof complete' : 'Live proof';
+
+  const mark = make('span', `jp-mark ${tone}`, view.mark);
+  const text = make('span', 'jp-text');
+  text.append(make('span', 'jp-line', view.verdict), make('span', 'jp-detail', view.detail));
+  nodes.jpVerdict.replaceChildren(mark, text);
+
+  nodes.jpRules.replaceChildren(...view.rules.map((rule) => {
+    const item = make('li', `jp-rule ${rule.passed === null ? 'waiting' : rule.passed ? 'pass' : 'fail'}`);
+    item.append(
+      make('span', 'jp-code', rule.code),
+      make('span', 'jp-name', rule.name),
+      make('span', 'jp-word', rule.passed === null ? 'Ready' : rule.passed ? 'Pass' : 'Fail')
+    );
+    return item;
+  }));
+  renderJudgeClock();
+}
+
+function initJudge() {
+  nodes.judgeRun.addEventListener('click', startJudge);
 }
 
 function renderBoard() {
@@ -168,6 +266,7 @@ function renderBoard() {
   }
 
   clear(nodes.weekBoard);
+  const judgeTrade = judge.running ? judge.script.phases[judge.phase].trade : null;
   const byDate = new Map();
   for (const shift of internals.sortShifts(board.shifts)) {
     if (!byDate.has(shift.date)) byDate.set(shift.date, []);
@@ -184,11 +283,17 @@ function renderBoard() {
       const classes = ['shift-card'];
       if (shift.id === selection.sourceShiftId) classes.push('selected');
       if (shift.id === selection.counterShiftId) classes.push('counter-selected');
+      if (judgeTrade && shift.id === judgeTrade.sourceShiftId) classes.push('judge-offered');
+      if (judgeTrade && shift.id === judgeTrade.counterShiftId) classes.push('judge-counter');
       const card = make('article', classes.join(' '));
       card.dataset.shiftId = shift.id;
 
       const top = make('div', 'shift-topline');
-      top.append(make('span', 'shift-time', `${shift.start}-${shift.end}`), make('span', 'coverage', `${shift.assignments.length}/${shift.headcount}`));
+      top.append(make('span', 'shift-time', `${shift.start}-${shift.end}`));
+      if (judgeTrade && (shift.id === judgeTrade.sourceShiftId || shift.id === judgeTrade.counterShiftId)) {
+        top.append(make('span', 'judge-tag', shift.id === judgeTrade.sourceShiftId ? 'Offered' : 'In return'));
+      }
+      top.append(make('span', 'coverage', `${shift.assignments.length}/${shift.headcount}`));
       const role = make('h3', 'shift-role', shift.role.replace(/-/g, ' '));
       const workers = make('div', 'worker-list');
       for (const workerId of shift.assignments) {
@@ -379,6 +484,7 @@ function renderPublishForm() {
 }
 
 function renderAll() {
+  renderJudge();
   renderBoard();
   renderTradePanel();
   renderValidation();
@@ -396,6 +502,7 @@ function showToast(message) {
 }
 
 function runValidation() {
+  stopJudge();
   lastAcceptedMessage = '';
   if (!(selection.sourceShiftId && selection.sourceWorkerId && selection.counterWorkerId && selection.counterShiftId)) {
     lastValidation = { ok: false, errors: ['Choose both workers and both shifts before checking.'], ruleResults: [], failingRules: [] };
@@ -414,6 +521,7 @@ function acceptCurrentTrade() {
     renderAll();
     return;
   }
+  stopJudge();
   board = result.board;
   saveBoard();
   const sourceWorker = workerById(selection.sourceWorkerId);
@@ -525,6 +633,7 @@ if (scenario === 'fail' || scenario === 'pass') {
 }
 
 renderPublishForm();
+initJudge();
 renderAll();
 
 if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
@@ -540,5 +649,6 @@ window.__shiftswap = {
   runValidation,
   acceptCurrentTrade,
   validate: (trade) => validateTrade(board, trade, policy),
-  printPayload: () => buildPrintPayload(board, policy)
+  printPayload: () => buildPrintPayload(board, policy),
+  judge: { start: startJudge, stop: stopJudge, finish: finishJudge, jump: jumpJudge, script: () => buildJudgeScript(policy) }
 };

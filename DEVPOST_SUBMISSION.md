@@ -18,13 +18,15 @@ A manager can publish a shift with a day, start and end time, role, headcount an
 
 The validator checks four hard rules for both workers. It checks the rest gap, the weekly-hours ceiling, exact role approval and double booking. A passing trade can be accepted and republished as a new board revision. A failing trade is rejected with the exact rule, worker, measured value and threshold. The updated week can then be printed as a clean black-and-white board without the screen controls.
 
+**Run 30s Judge Demo.** The first screen states the problem in one sentence beside a **Run 30s Judge Demo** button. One click plays a three-phase demo, ten seconds each. A trade that breaks the rest gap is rejected, a trade that passes all four rules is accepted, and the accepted week is republished as a new revision. The verdict, the rule that decided it, the worker and the measured value appear above the fold the moment the button is pressed, and the two shifts in the trade are tagged on the week board. Every verdict is computed by the validation engine on a copy of the sample week, so the demo never changes the visitor's board and never shows a canned result.
+
 ## How we built it
 
 The app is dependency-free HTML, CSS and JavaScript modules. `js/core.js` holds the deterministic board model, validation rules, schedule diff logic, republishing logic and print payload generation. `js/app.js` is the browser interface over that same core. Because the rules are ordinary JavaScript rather than hidden application state, the exact same logic is exercised in Node tests and in the browser.
 
 The validation engine treats a proposed trade as a temporary schedule diff. It unassigns both original shifts, assigns the incoming shifts, evaluates the resulting week for both workers and reports every named rule with a pass or fail result. Nothing is republished unless all four hard rules pass.
 
-The test suite uses Node's built-in runner. It has 42 deterministic test cases with 154 assertion statements. The tests cover pass, fail and boundary cases for every rule, malformed trades, malformed board data, assignment diffs, non-mutating trade simulation, republishing, print output and validation of newly published shifts.
+The test suite uses Node's built-in runner. It has 54 deterministic test cases with 210 assertion statements. The tests cover pass, fail and boundary cases for every rule, malformed trades, malformed board data, assignment diffs, non-mutating trade simulation, republishing, print output, validation of newly published shifts and the script behind the 30-second judge demo.
 
 ## Challenges
 
@@ -41,8 +43,9 @@ Printing was a separate product surface rather than a stylesheet afterthought. T
 - Implemented exact failure explanations for both sides of a proposed trade.
 - Added manager-side publication of new shifts with the same rule validation.
 - Added deterministic republishing and a clean printable weekly board.
-- Built a 42-case Node test suite with 154 deterministic assertion statements.
-- Captured real browser screenshots and produced a narrated local demo video.
+- Added a one-click 30-second judge demo to the first screen that shows a real verdict above the fold.
+- Built a 54-case Node test suite with 210 deterministic assertion statements.
+- Captured real browser screenshots, generated a 1200 by 630 social card from the running app and produced a narrated local demo video.
 
 ## What we learned
 
